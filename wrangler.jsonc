@@ -1,0 +1,16 @@
+{
+  // Cloudflare Workers settings for eyfa.co.za (EYFA site, GEYFSP and admin). See README → "Deploying to Cloudflare".
+  // Secrets (Supabase key, session secret, email key) are NOT kept here: add them with
+  // `npx wrangler secret put NAME` or in the Cloudflare dashboard.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "eyfa",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  // Error logs only; per-request logs are off.
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } }
+}
