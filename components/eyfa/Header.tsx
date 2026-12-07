@@ -2,20 +2,26 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { EYFA, NAV } from "@/lib/eyfa";
 import { PROGRAMME } from "@/lib/config";
 
+/**
+ * Slim frosted bar in the manner of Apple's section navigation: name on the left, quiet links and one small
+ * pill button on the right. It sticks to the top; the hairline under it appears once you scroll.
+ */
 export function Header() {
   const path = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [sheetH, setSheetH] = useState<number>();
+  const bar = useRef<HTMLElement>(null);
 
   useEffect(() => {
     let frame = 0;
     const update = () => {
       frame = 0;
-      setScrolled(scrollY > 40);
+      setScrolled(scrollY > 8);
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -33,7 +39,7 @@ export function Header() {
     document.documentElement.classList.toggle("e-menu-open", open);
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    const onResize = () => innerWidth >= 900 && setOpen(false);
+    const onResize = () => innerWidth >= 1000 && setOpen(false);
     addEventListener("keydown", onKey);
     addEventListener("resize", onResize);
     return () => {
@@ -44,62 +50,59 @@ export function Header() {
   }, [open]);
 
   const on = (href: string) => path === href || path.startsWith(href + "/");
-  // The home page opens on a full-screen photo: the header starts white-on-photo, then turns solid.
-  const solid = scrolled || open;
-  const over = path === "/" && !solid;
 
   return (
-    <header className={`e-hdr${solid ? " solid" : ""}${over ? " over" : ""}`}>
-      <div className="e-wrap e-bar">
-        <Link href="/" className="e-brand" aria-label="EYFA home" onClick={() => setOpen(false)}>
-          <img src={over ? "/brand/eyfa-mark-light.png" : "/brand/eyfa-mark.png"} alt="" width={360} height={151} />
-          <span>EYFA</span>
+    <header ref={bar} className={`n-hdr${scrolled || open ? " scrolled" : ""}`}>
+      <div className="e-wrap n-bar">
+        <Link href="/" className="n-brand" aria-label="EYFA home" onClick={() => setOpen(false)}>
+          <img src="/brand/eyfa-mark.png" alt="" width={360} height={151} />
+          <b>EYFA</b>
         </Link>
-        <nav className="e-nav" aria-label="Main">
+        <nav className="n-nav" aria-label="Main">
           {NAV.map(([href, label]) => (
             <Link key={href} href={href} className={on(href) ? "on" : undefined} aria-current={on(href) ? "page" : undefined}>
               {label}
             </Link>
           ))}
         </nav>
-        <div className="e-hdr-actions">
+        <div className="n-actions">
           {/* GEYFSP pages have their own look: a plain link loads them fresh */}
-          <a href="/geyfsp/apply" className="e-btn primary sm e-hdr-apply" aria-label="Apply to GEYFSP">
-            Apply<span className="e-hide-sm"> to GEYFSP</span>
-          </a>
+          <a href="/geyfsp/apply" className="y-pill sm">Apply</a>
           <button
             type="button"
-            className="e-menu-btn"
+            className="n-menu-btn"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
-            aria-controls="e-menu"
-            onClick={() => setOpen((o) => !o)}
+            aria-controls="n-menu"
+            onClick={() => {
+              // The ribbon above the header may still be on screen: size the menu to the space left under the header.
+              // (The header's backdrop blur makes it the menu's containing block, so the menu's top is the bar height.)
+              const b = bar.current?.getBoundingClientRect().bottom;
+              if (!open && b !== undefined) setSheetH(innerHeight - b);
+              setOpen(!open);
+            }}
           >
-            <span /><span />
+            <span /><span /><span />
           </button>
         </div>
       </div>
-      <nav id="e-menu" className={`e-sheet${open ? " open" : ""}`} aria-label="Main" aria-hidden={!open}>
-        <div className="e-wrap e-sheet-in">
-          <div className="e-sheet-links">
-            {[["/", "Home"] as const, ...NAV].map(([href, label], i) => (
-              <Link
-                key={href}
-                href={href}
-                tabIndex={open ? 0 : -1}
-                onClick={() => setOpen(false)}
-                aria-current={path === href ? "page" : undefined}
-                style={{ transitionDelay: open ? `${60 + i * 35}ms` : "0ms" }}
-              >
-                {label}
-              </Link>
-            ))}
-          </div>
-          <div className="e-sheet-foot">
-            <span className="e-label">GEYFSP {PROGRAMME.year} programme</span>
-            <a href="/geyfsp/apply" className="e-btn primary" tabIndex={open ? 0 : -1}>Apply now</a>
-            <a href="/geyfsp" className="e-btn ghost" tabIndex={open ? 0 : -1}>About the programme</a>
-            <a href={`mailto:${EYFA.email}`} className="e-sheet-mail" tabIndex={open ? 0 : -1}>{EYFA.email}</a>
+      <nav
+        id="n-menu"
+        className={`n-sheet${open ? " open" : ""}`}
+        aria-label="Main"
+        aria-hidden={!open}
+        style={sheetH ? ({ "--sheet-h": `${sheetH}px` } as CSSProperties) : undefined}
+      >
+        <div className="e-wrap">
+          {[["/", "Home"] as const, ...NAV].map(([href, label]) => (
+            <Link key={href} href={href} tabIndex={open ? 0 : -1} onClick={() => setOpen(false)} aria-current={path === href ? "page" : undefined}>
+              {label}
+            </Link>
+          ))}
+          <div className="n-sheet-foot">
+            <a href="/geyfsp/apply" className="y-pill lg" tabIndex={open ? 0 : -1}>Apply to GEYFSP {PROGRAMME.year}</a>
+            <Link href="/get-involved#partner" className="y-pill lg quiet" tabIndex={open ? 0 : -1} onClick={() => setOpen(false)}>Partner with us</Link>
+            <a href={`mailto:${EYFA.email}`} className="n-sheet-mail" tabIndex={open ? 0 : -1}>{EYFA.email}</a>
           </div>
         </div>
       </nav>

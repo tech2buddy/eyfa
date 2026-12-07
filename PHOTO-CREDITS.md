@@ -1,5 +1,7 @@
 # Photo credits
 
+Photos named `eyfa-*` were supplied by EYFA for use on this site. All other photos are from Pexels (below).
+
 All photos are from [Pexels](https://www.pexels.com) under the Pexels licence (free to use, no attribution required).
 They are stored in `public/photos/` as compressed WebP (`<id>-<width>.webp`) and listed in `lib/photos.ts`.
 To add or replace a photo: save the sizes there, add the ID to `lib/photos.ts`. Replace them with EYFA's own photos when the client sends them.

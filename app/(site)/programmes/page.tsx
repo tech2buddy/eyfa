@@ -24,7 +24,7 @@ export default function Programmes() {
         </div>
       </section>
 
-      <section className="e-band" aria-labelledby="geyfsp-title">
+      <section className="e-band solo" aria-labelledby="geyfsp-title">
         <div className="e-band-in">
           <div className="copy">
             <span className="e-label">Current programme · closes {formatDate(closesAtDate())}</span>
@@ -43,15 +43,6 @@ export default function Programmes() {
               <a href="/geyfsp" className="e-more on-dark">Full programme details <Arrow /></a>
             </div>
           </div>
-          <div className="media">
-            <img
-              src={px(4530413, 1400)}
-              srcSet={srcSet(4530413)}
-              sizes="(max-width: 1000px) 100vw, 50vw"
-              alt="Young chicks under a warm brooder lamp"
-              fetchPriority="high"
-            />
-          </div>
         </div>
       </section>
 
@@ -61,26 +52,15 @@ export default function Programmes() {
             <span className="e-label rv">What you can farm</span>
             <h2 className="e-h2 rv d1">Three sectors to grow in.</h2>
           </div>
-          <div className="e-trio">
+          <ol className="x-sectors">
             {SECTORS.map((s, i) => (
-              <figure key={s.title} className={`rv${i ? ` d${Math.min(i, 2)}` : ""}`}>
-                <div className="e-img">
-                  <img
-                    src={px(s.photo, 900)}
-                    srcSet={srcSet(s.photo)}
-                    sizes="(max-width: 860px) 100vw, 32vw"
-                    alt={s.alt}
-                    style={{ objectPosition: s.pos }}
-                    loading="lazy"
-                  />
-                </div>
-                <figcaption>
-                  <h3 className="e-h3">{s.title}</h3>
-                  <p>{s.text}</p>
-                </figcaption>
-              </figure>
+              <li key={s.title} className="rv">
+                <span className="x-sectors-n">0{i + 1}</span>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
       </section>
 

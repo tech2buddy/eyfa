@@ -3,6 +3,7 @@ import { Geist } from "next/font/google";
 import { Header } from "@/components/eyfa/Header";
 import { Footer } from "@/components/eyfa/Footer";
 import { RevealScript } from "@/components/RevealScript";
+import { TopBar } from "@/components/eyfa/TopBar";
 import { EYFA } from "@/lib/eyfa";
 import "./eyfa.css";
 
@@ -28,6 +29,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="e-body">
         <a className="e-skip" href="#main">Skip to content</a>
+        <TopBar />
         <Header />
         <main id="main">{children}</main>
         <Footer />

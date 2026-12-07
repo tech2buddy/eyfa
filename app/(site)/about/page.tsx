@@ -79,16 +79,11 @@ export default function About() {
         </div>
       </section>
 
-      <section className="e-sec flush">
-        <div className="e-wrap e-media">
-          <div className="e-img rv">
-            <img
-              src={px(31182328, 1200)}
-              srcSet={srcSet(31182328)}
-              sizes="(max-width: 860px) 100vw, 50vw"
-              alt="Farmers working the land under a blue sky"
-              loading="lazy"
-            />
+      <section className="x-place">
+        <div className="e-wrap x-place-in">
+          <div className="x-place-word rv" aria-hidden="true">
+            <span>Ekurhuleni</span>
+            <small>26° S · 28° E · Gauteng</small>
           </div>
           <div className="txt rv d1">
             <span className="e-label">Where we work</span>

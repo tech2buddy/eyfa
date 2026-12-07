@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PARTNER_TYPES, SUPPORT_NEEDS, mailto, px, srcSet } from "@/lib/eyfa";
+import { PARTNER_TYPES, SUPPORT_NEEDS, mailto } from "@/lib/eyfa";
 import { PROGRAMME } from "@/lib/config";
 import { Arrow } from "@/components/eyfa/Arrow";
 
@@ -75,17 +75,8 @@ export default function GetInvolved() {
       </section>
 
       <section className="e-sec flush" id="support">
-        <div className="e-wrap e-media">
-          <div className="e-img rv">
-            <img
-              src={px(30677598, 1200)}
-              srcSet={srcSet(30677598)}
-              sizes="(max-width: 860px) 100vw, 50vw"
-              alt="Two people shaking hands at a meeting"
-              loading="lazy"
-            />
-          </div>
-          <div className="txt rv d1">
+        <div className="e-wrap x-support">
+          <div className="txt rv">
             <span className="e-label">For funders, sponsors and donors</span>
             <h2 className="e-h2">Support our work.</h2>
             <p>
