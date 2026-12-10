@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { JsonLd } from "@/components/JsonLd";
 import { pageGraph, pageMeta } from "@/lib/seo";
 import Link from "next/link";
-import { EYFA } from "@/lib/eyfa";
+import { EYFA, SOCIAL } from "@/lib/eyfa";
+import { SocialIcon } from "@/components/eyfa/SocialIcon";
 import { PROGRAMME } from "@/lib/config";
 
 const DESCRIPTION = 
@@ -37,6 +38,19 @@ export default function Contact() {
               <p>General questions and young people who want to get involved.</p>
             </div>
           </a>
+          <div className="rv">
+            <span className="e-label">Follow us</span>
+            <div>
+              {SOCIAL.map((s) => (
+                <a key={s.name} className="e-follow" href={s.url} target="_blank" rel="noopener">
+                  <SocialIcon name={s.name} />
+                  <b>{s.name}</b>
+                  <span className="e-sr">(opens in a new tab)</span>
+                </a>
+              ))}
+              <p>News and opportunities from EYFA.</p>
+            </div>
+          </div>
           <Link className="e-contact-row rv" href="/get-involved">
             <span className="e-label">Get Involved</span>
             <div>

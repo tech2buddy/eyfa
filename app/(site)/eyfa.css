@@ -1516,3 +1516,12 @@ body:has(.hx) .rb-msg a { color: #a9e8bb; }
   .hx-eyebrow { font-size: clamp(0.6rem, 2.9vw, 0.75rem); letter-spacing: 0.08em; white-space: nowrap; }
   .hx-eyebrow::before, .hx-eyebrow::after { display: none; }
 }
+
+/* ═══════════ Social links: footer icons and the contact page row ═══════════ */
+.e-social { display: flex; gap: 10px; }
+.e-social a { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--e-line); border-radius: 50%; color: var(--e-muted); transition: color 0.2s, border-color 0.2s; }
+.e-social a:hover { color: var(--e-ink); border-color: currentColor; }
+.e-follow { display: flex; width: fit-content; align-items: center; gap: 12px; min-height: 44px; }
+.e-follow svg { width: 24px; height: 24px; }
+.e-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (hover: hover) { .e-follow:hover { color: var(--e-green); } }

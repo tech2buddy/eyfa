@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { EYFA, FOCUS_AREAS, SLOGAN } from "@/lib/eyfa";
+import { EYFA, FOCUS_AREAS, SLOGAN, SOCIAL } from "@/lib/eyfa";
 import { PROGRAMME } from "@/lib/config";
 import { ABOUT, WHO_CAN_APPLY } from "@/lib/geyfsp-call";
 
@@ -57,6 +57,7 @@ export const ORGANIZATION: Node = {
   areaServed: { "@type": "AdministrativeArea", name: EYFA.areaFull },
   address: { "@type": "PostalAddress", addressLocality: "Ekurhuleni", addressRegion: "Gauteng", addressCountry: "ZA" },
   contactPoint: { "@type": "ContactPoint", contactType: "general enquiries", email: EYFA.email, areaServed: "ZA", availableLanguage: "en" },
+  sameAs: SOCIAL.map((s) => s.url),
   knowsAbout: FOCUS_AREAS.map(([name]) => name),
   ...(EYFA.npoNumber ? { identifier: { "@type": "PropertyValue", propertyID: "NPO number", value: EYFA.npoNumber } } : {}),
 };

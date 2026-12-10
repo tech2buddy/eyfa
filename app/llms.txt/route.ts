@@ -1,4 +1,4 @@
-import { BENEFICIARIES, EYFA, FOCUS_AREAS, MISSION, OBJECTIVES, OVERVIEW, PILLARS, PROFILE_FACTS, SLOGAN, VISION } from "@/lib/eyfa";
+import { BENEFICIARIES, EYFA, FOCUS_AREAS, MISSION, OBJECTIVES, OVERVIEW, PILLARS, PROFILE_FACTS, SLOGAN, SOCIAL, VISION } from "@/lib/eyfa";
 import { PROGRAMME, closesAtDate, formatDate } from "@/lib/config";
 import { ABOUT, EMAIL_APPLY, OBJECTIVES as GEYFSP_OBJECTIVES, WHO_CAN_APPLY } from "@/lib/geyfsp-call";
 
@@ -17,6 +17,7 @@ export function GET() {
 Website: ${EYFA.url}
 Email: ${EYFA.email}
 Slogan: ${SLOGAN}
+${pairs(SOCIAL.map((s) => [s.name, s.url] as const))}
 
 ## Key facts
 

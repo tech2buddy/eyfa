@@ -17,6 +17,13 @@ export const EYFA = {
   npoNumber: "",
 } as const;
 
+/** EYFA's official pages. One without an address is not shown; add the Facebook link when the client sends it. */
+const SOCIAL_PAGES: { name: "LinkedIn" | "Facebook"; url: string }[] = [
+  { name: "LinkedIn", url: "https://www.linkedin.com/company/ekurhuleni-youth-farmers-association" },
+  { name: "Facebook", url: "" },
+];
+export const SOCIAL = SOCIAL_PAGES.filter((s) => s.url);
+
 /** The client's slogan (website review, December 2026). */
 export const SLOGAN = "Transforming Lives Through Agriculture, Empowering Youth, Building Sustainable Communities";
 

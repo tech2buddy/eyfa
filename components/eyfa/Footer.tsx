@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { EYFA, SLOGAN } from "@/lib/eyfa";
+import { EYFA, SLOGAN, SOCIAL } from "@/lib/eyfa";
 import { FooterCol } from "./FooterCol";
+import { SocialIcon } from "./SocialIcon";
 
 export function Footer() {
   const year = new Date().getFullYear();
@@ -15,6 +16,13 @@ export function Footer() {
             </div>
             <p>A registered non-profit organisation that empowers and supports young people interested in “everything” agriculture.</p>
             <p className="e-ftr-tag">{SLOGAN}</p>
+            <div className="e-social">
+              {SOCIAL.map((s) => (
+                <a key={s.name} href={s.url} target="_blank" rel="noopener" aria-label={`${EYFA.short} on ${s.name} (opens in a new tab)`}>
+                  <SocialIcon name={s.name} />
+                </a>
+              ))}
+            </div>
           </div>
           <div className="e-ftr-cols">
             <FooterCol title="Organisation">
