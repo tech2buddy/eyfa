@@ -1,14 +1,20 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/JsonLd";
+import { pageGraph, pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { PROGRAMME } from "@/lib/config";
 import { PRIVACY } from "@/lib/privacy";
 
-export const metadata: Metadata = {
-  title: "Privacy notice",
-  description: `How the ${PROGRAMME.short} ${PROGRAMME.year} programme collects, uses and protects your personal information under POPIA.`,
-};
+const DESCRIPTION = `How the ${PROGRAMME.short} ${PROGRAMME.year} programme collects, uses and protects your personal information under POPIA.`;
+
+export const metadata: Metadata = pageMeta({
+  path: "/geyfsp/privacy",
+  title: "Privacy Notice",
+  description: DESCRIPTION,
+  share: "geyfsp",
+});
 
 const [BAKWENA, EYFA_NPO] = PROGRAMME.partners;
 
@@ -16,6 +22,7 @@ export default function PrivacyPage() {
   const r = PRIVACY.retention;
   return (
     <>
+      <JsonLd graph={pageGraph({ description: DESCRIPTION, trail: [[`${PROGRAMME.short} ${PROGRAMME.year}`, "/geyfsp"], ["Privacy notice", "/geyfsp/privacy"]] })} />
       <SiteHeader solid showNav={false} />
       <main id="main" className="apply-page">
         <div className="wrap apply-head">

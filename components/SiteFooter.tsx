@@ -16,16 +16,16 @@ export function SiteFooter() {
           <div className="ftr-links">
             <div>
               <span className="mono">Programme</span>
-              <Link href="/geyfsp#overview">Overview</Link>
-              <Link href="/geyfsp#eligibility">Eligibility</Link>
-              <Link href="/geyfsp#dates">Key dates</Link>
+              <Link href="/geyfsp#about">About the programme</Link>
+              <Link href="/geyfsp#who-can-apply">Who can apply</Link>
+              <Link href="/geyfsp#how-to-apply">How to apply</Link>
               <Link href="/geyfsp/apply">Apply</Link>
               <Link href="/geyfsp/track">Track application</Link>
             </div>
             <div>
               <span className="mono">Contact</span>
               <a href={`mailto:${PROGRAMME.contactEmail}`}>{PROGRAMME.contactEmail}</a>
-              <Link href="/">Ekurhuleni Youth Farmers Association</Link>
+              <Link href="/" aria-label="Ekurhuleni Youth Farmers Association"><span className="lg">Ekurhuleni Youth Farmers Association</span><span className="sm">EYFA website</span></Link>
               <a href="https://bakwenagroup.co.za">Bakwena Group</a>
             </div>
           </div>

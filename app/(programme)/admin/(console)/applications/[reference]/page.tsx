@@ -23,7 +23,7 @@ export default function ApplicationPage({ params }: PageProps<"/admin/applicatio
 }
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");
-const yn = (v: unknown) => (v === "yes" ? "Yes" : v === "no" ? "No" : "—");
+const yn = (v: unknown) => (v === "yes" ? "Yes" : v === "no" ? "No" : "Not given");
 
 async function Detail({ params }: { params: Promise<{ reference: string }> }) {
   await requireAdmin();
@@ -157,7 +157,7 @@ async function Detail({ params }: { params: Promise<{ reference: string }> }) {
               <Item k="Can fund feed, vaccines and running costs" v={yn(a.can_afford)} wide />
               <Item
                 k="Sources of income"
-                v={[...(Array.isArray(a.income_sources) ? a.income_sources : []), str(a.income_other)].filter(Boolean).join(", ") || "—"}
+                v={[...(Array.isArray(a.income_sources) ? a.income_sources : []), str(a.income_other)].filter(Boolean).join(", ") || "Not given"}
                 wide
               />
             </dl>
@@ -289,7 +289,7 @@ function Item({ k, v, mono, wide }: { k: string; v: string; mono?: boolean; wide
   return (
     <div className={`a-dl-item${wide ? " wide" : ""}`}>
       <dt>{k}</dt>
-      <dd className={mono ? "a-mono" : undefined}>{v || "—"}</dd>
+      <dd className={mono ? "a-mono" : undefined}>{v || "Not given"}</dd>
     </div>
   );
 }

@@ -13,10 +13,11 @@ const sans = Geist({ variable: "--font-sans-geist", subsets: ["latin"], display:
 
 export const metadata: Metadata = {
   metadataBase: new URL(EYFA.url),
-  title: { default: `${EYFA.name} · EYFA`, template: "%s · EYFA" },
+  title: { default: `${EYFA.name} (EYFA)`, template: "%s · EYFA" },
   description:
     "The Ekurhuleni Youth Farmers Association (EYFA) is a registered non-profit empowering young people in Ekurhuleni through agricultural education, skills, mentorship, entrepreneurship and access to opportunities.",
   icons: { icon: "/brand/favicon-64.png", apple: "/brand/apple-touch-icon.png" },
+  // Share cards, descriptions and canonical links are set per page in lib/seo.ts.
 };
 
 export const viewport: Viewport = { themeColor: "#fafaf7", colorScheme: "light", viewportFit: "cover" };

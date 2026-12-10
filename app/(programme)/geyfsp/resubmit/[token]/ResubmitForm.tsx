@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { shrinkPhoto } from "@/lib/shrink-photo";
 import { HumanCheck } from "@/components/HumanCheck";
 
 type Props = { token: string; firstName: string; reference: string; document: string; note: string; reason: string; until: string };
@@ -74,10 +75,11 @@ export function ResubmitForm({ token, firstName, reference, document, note, reas
             accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
             disabled={state === "sending"}
             aria-label={`Choose the new ${document}`}
-            onChange={(e) => {
-              setFile(e.target.files?.[0] ?? null);
-              setError("");
+            onChange={async (e) => {
+              const picked = e.target.files?.[0];
               e.target.value = "";
+              setError("");
+              setFile(picked ? await shrinkPhoto(picked) : null);
             }}
           />
         </label>

@@ -4,12 +4,12 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 const SECTIONS = [
-  ["overview", "Overview"],
-  ["benefits", "Benefits"],
-  ["eligibility", "Eligibility"],
-  ["dates", "Key dates"],
-  ["apply-steps", "How to apply"],
-  ["faq", "FAQ"],
+  ["about", "About"],
+  ["objectives", "Objectives"],
+  ["outcomes", "Outcomes"],
+  ["sdgs", "SDGs"],
+  ["who-can-apply", "Who can apply"],
+  ["how-to-apply", "How to apply"],
 ] as const;
 
 export function SiteHeader({ solid = false, showNav = true }: { solid?: boolean; showNav?: boolean }) {
@@ -77,7 +77,10 @@ export function SiteHeader({ solid = false, showNav = true }: { solid?: boolean;
           {showNav ? (
             <Link href="/geyfsp/apply" className="btn primary">Apply now</Link>
           ) : (
-            <Link href="/geyfsp" className="btn ghost">Back to programme</Link>
+            <Link href="/geyfsp" className="btn ghost hdr-back" aria-label="Back to programme">
+              <span className="lg">Back to programme</span>
+              <span className="sm">Close</span>
+            </Link>
           )}
           {showNav && (
             <button

@@ -52,6 +52,8 @@ export function HumanCheck({ action }: { action: string }) {
           sitekey: SITE_KEY,
           action,
           appearance: "interaction-only",
+          theme: "light", // every form it sits on is a white sheet
+          size: "flexible",
           "refresh-expired": "auto",
           callback: (token: string) => {
             void fetch("/api/human", {

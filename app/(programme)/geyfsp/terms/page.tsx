@@ -1,18 +1,25 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/JsonLd";
+import { pageGraph, pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { PROGRAMME, closesAtDate, formatDate } from "@/lib/config";
 import { PRIVACY } from "@/lib/privacy";
 
-export const metadata: Metadata = {
-  title: "Programme terms",
-  description: `Terms for applying to the ${PROGRAMME.short} ${PROGRAMME.year} programme, including our no-fees policy.`,
-};
+const DESCRIPTION = `Terms for applying to the ${PROGRAMME.name} (${PROGRAMME.short}) ${PROGRAMME.year}, including our no-fees policy.`;
+
+export const metadata: Metadata = pageMeta({
+  path: "/geyfsp/terms",
+  title: "Programme Terms",
+  description: DESCRIPTION,
+  share: "geyfsp",
+});
 
 export default function TermsPage() {
   return (
     <>
+      <JsonLd graph={pageGraph({ description: DESCRIPTION, trail: [[`${PROGRAMME.short} ${PROGRAMME.year}`, "/geyfsp"], ["Programme terms", "/geyfsp/terms"]] })} />
       <SiteHeader solid showNav={false} />
       <main id="main" className="apply-page">
         <div className="wrap apply-head">

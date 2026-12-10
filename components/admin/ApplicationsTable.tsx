@@ -170,7 +170,7 @@ export function ApplicationsTable({ apps, now }: { apps: ApplicationSummary[]; n
               </span>
             </span>
             <span role="cell" className="a-mono">{a.reference}</span>
-            <span role="cell" className="a-area">{a.city || "—"}</span>
+            <span role="cell" className="a-area">{a.city || "Not given"}</span>
             <span role="cell" className="num">{a.age}</span>
             <span role="cell"><ScorePill score={a.score} /></span>
             <span role="cell" className="a-docs">

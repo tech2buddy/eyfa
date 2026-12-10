@@ -10,6 +10,9 @@ import {
   type Email,
 } from "./email-templates";
 import { acceptanceLetter, type LetterInput } from "./letter";
+import { enquiryEmail } from "./email-templates";
+import { EYFA } from "./eyfa";
+import type { InvolveForm } from "./involve";
 
 /**
  * Sends email through Resend (https://resend.com) when RESEND_API_KEY is set.
@@ -20,9 +23,10 @@ import { acceptanceLetter, type LetterInput } from "./letter";
 
 type Attachment = { filename: string; content: string; content_type?: string };
 
-async function send(to: string, email: Email, opts: { replyTo?: string; attachments?: Attachment[] } = {}): Promise<boolean> {
+async function send(to: string, email: Email, opts: { replyTo?: string; attachments?: Attachment[]; fromName?: string } = {}): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
-  const from = process.env.EMAIL_FROM ?? `GEYFSP <noreply@eyfa.co.za>`;
+  let from = process.env.EMAIL_FROM ?? `GEYFSP <noreply@eyfa.co.za>`;
+  if (opts.fromName) from = `${opts.fromName} <${from.match(/<([^>]+)>/)?.[1] ?? from}>`;
   if (!key) {
     console.info(`[email:dev] to=${to} subject="${email.subject}" attachments=${opts.attachments?.length ?? 0}`);
     return true;
@@ -90,4 +94,9 @@ export async function sendDecision(to: string, decision: Decision, input: { mess
     attachments.push({ filename: letterFileName(input.reference), content: base64(pdf), content_type: "application/pdf" });
   }
   return send(to, email, { replyTo: PROGRAMME.contactEmail, attachments });
+}
+
+/** A Get Involved form (donate, volunteer, partner, sponsor), sent to EYFA's inbox. Replies go to the sender. */
+export async function sendEnquiry(form: InvolveForm, values: [string, string][], replyTo: string): Promise<boolean> {
+  return send(EYFA.email, enquiryEmail(form.label, values), { replyTo, fromName: "EYFA website" });
 }

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/JsonLd";
+import { pageGraph, pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
@@ -7,10 +9,14 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { PROGRAMME, applicationStatus, closesAtDate, formatDate } from "@/lib/config";
 import { ApplicationForm } from "./ApplicationForm";
 
-export const metadata: Metadata = {
-  title: "Apply online",
-  description: `Apply for the ${PROGRAMME.name} ${PROGRAMME.year}.`,
-};
+const DESCRIPTION = `Apply online for the ${PROGRAMME.name} ${PROGRAMME.year}. It takes about 20 minutes and is free. Closes ${formatDate(closesAtDate())}.`;
+
+export const metadata: Metadata = pageMeta({
+  path: "/geyfsp/apply",
+  title: "Apply Online: Young Farmers Support Programme",
+  description: DESCRIPTION,
+  share: "geyfsp",
+});
 
 /** Decides at request time whether the application window is open. */
 async function FormOrClosed() {
@@ -38,15 +44,18 @@ async function FormOrClosed() {
 export default function ApplyPage() {
   return (
     <>
+      <JsonLd graph={pageGraph({ description: DESCRIPTION, trail: [[`${PROGRAMME.short} ${PROGRAMME.year}`, "/geyfsp"], ["Apply online", "/geyfsp/apply"]] })} />
       <SiteHeader solid showNav={false} />
       <main id="main" className="apply-page">
         <div className="wrap apply-head">
           <span className="mono">{PROGRAMME.round}, {PROGRAMME.year}</span>
           <h1>Apply for GEYFSP {PROGRAMME.year}</h1>
           <p>
-            The application takes about 20 minutes and closes on {formatDate(closesAtDate())}. Most answers are saved on
-            this device for 48 hours, so you can come back to finish. For your safety, your ID number, phone and address
-            are not saved.
+            The application takes about 20 minutes and closes on {formatDate(closesAtDate())}.{" "}
+            <span className="sm-hide">
+              Most answers are saved on this device for 48 hours, so you can come back to finish. For your safety, your ID
+              number, phone and address are not saved.
+            </span>
           </p>
         </div>
         <div className="wrap">

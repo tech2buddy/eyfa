@@ -1,26 +1,57 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/JsonLd";
+import { pageGraph, pageMeta } from "@/lib/seo";
 import Link from "next/link";
-import { EYFA, MISSION, OBJECTIVES, VISION, px, srcSet } from "@/lib/eyfa";
+import { ReadMore } from "@/components/eyfa/ReadMore";
+import {
+  ABOUT_LINE,
+  EYFA,
+  FOCUS_AREAS,
+  MISSION,
+  OBJECTIVES,
+  OVERVIEW,
+  PARTNERSHIPS_TEXT,
+  PROFILE_FACTS,
+  SLOGAN,
+  VISION,
+  px,
+  srcSet,
+} from "@/lib/eyfa";
+import { PROGRAMME } from "@/lib/config";
 import { Arrow } from "@/components/eyfa/Arrow";
 
-export const metadata: Metadata = {
-  title: "About",
-  description:
-    "EYFA is a registered non-profit in Ekurhuleni empowering young people through agricultural education, skills, mentorship, entrepreneurship and access to opportunities.",
-};
+const DESCRIPTION = 
+  "About the Ekurhuleni Youth Farmers Association (EYFA), a registered non-profit in Gauteng: our mission, vision, objectives, key areas of focus and partnerships.";
 
+export const metadata: Metadata = pageMeta({
+  path: "/about",
+  title: "About Us: Vision, Mission and Objectives",
+  description: DESCRIPTION,
+});
+
+/** Short labels for the six objectives, so each card can be scanned. The objectives themselves are the client's words. */
+const OBJECTIVE_LABELS = [
+  "Youth participation",
+  "Entrepreneurship and livelihoods",
+  "Access to resources",
+  "Food security",
+  "Strategic partnerships",
+  "Inclusivity and equity",
+] as const;
+
+/**
+ * About Us, in the order the client set out in the website review (December 2026):
+ * About EYFA, Leadership Team, Our Slogan, Our Mission, Our Vision, Our Objectives, Our Key Areas of Focus and
+ * Our Partnerships. All text comes from the revised organisational profile, word for word.
+ */
 export default function About() {
   return (
     <>
-      <section className="e-phero">
+      <JsonLd graph={pageGraph({ type: "AboutPage", description: DESCRIPTION, trail: [["About Us", "/about"]] })} />
+      <section className="e-phero" id="about-eyfa">
         <div className="e-wrap">
           <span className="e-label rv">About EYFA</span>
-          <h1 className="e-h1 rv d1">A platform for young people in agriculture.</h1>
-          <p className="e-lead rv d2">
-            The {EYFA.name} is a registered non-profit organisation creating pathways for young people to take part
-            meaningfully in agriculture: through education, practical skills, mentorship, entrepreneurship support and
-            connections to real opportunities.
-          </p>
+          <h1 className="e-h1 ab-h1 rv d1">{ABOUT_LINE}</h1>
         </div>
       </section>
       <div className="e-wide-img rv">
@@ -34,94 +65,157 @@ export default function About() {
       </div>
 
       <section className="e-sec">
-        <div className="e-wrap e-two">
-          <span className="e-label rv">Why agriculture</span>
-          <div className="rv d1" style={{ display: "grid", gap: 24 }}>
-            <p className="e-statement">
-              Agriculture is food security, economic development, skills and livelihoods.{" "}
-              <span className="q">Young people belong at the centre of it.</span>
-            </p>
-            <p className="e-lead">
-              EYFA helps young people build the knowledge, confidence and capacity to farm: to start farming projects,
-              grow them, and explore sustainable agri-business opportunities.
-            </p>
+        <div className="e-wrap ab-overview">
+          <div className="ab-overview-copy rv">
+            <span className="e-label">Organisational overview</span>
+            <ReadMore height={200}>
+              {OVERVIEW.map((p) => <p key={p.slice(0, 24)}>{p}</p>)}
+            </ReadMore>
           </div>
+          <dl className="ab-facts rv d1">
+            {PROFILE_FACTS.map(([k, v]) => (
+              <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
+            ))}
+            {EYFA.npoNumber ? <div><dt>NPO number</dt><dd>{EYFA.npoNumber}</dd></div> : null}
+          </dl>
         </div>
       </section>
 
-      <section className="e-sec flush">
-        <div className="e-wrap e-vm">
-          <div className="rv">
-            <span className="e-label">Our vision</span>
-            <p>{VISION}</p>
+      <section className="e-sec flush" id="leadership" aria-labelledby="leadership-title">
+        <div className="e-wrap">
+          <div className="ab-head">
+            <span className="e-label rv">Leadership Team</span>
+            <h2 id="leadership-title" className="e-h2 rv d1">Leadership Team</h2>
           </div>
-          <div className="rv d1">
-            <span className="e-label">Our mission</span>
-            <p>{MISSION}</p>
-          </div>
+          {/* Left blank on the client's instruction until the names and photos arrive. */}
+          <div className="ab-blank rv" aria-hidden="true" />
+        </div>
+      </section>
+
+      <section className="ab-slogan" id="slogan" aria-labelledby="slogan-title">
+        <div className="e-wrap">
+          <h2 id="slogan-title" className="e-label rv">Our Slogan</h2>
+          <p className="rv d1">{SLOGAN}</p>
         </div>
       </section>
 
       <section className="e-sec">
-        <div className="e-wrap">
-          <div className="e-two e-head">
-            <span className="e-label rv">What we set out to do</span>
-            <h2 className="e-h2 rv d1">Our objectives.</h2>
+        <div className="e-wrap e-vm">
+          <div className="rv" id="mission">
+            <h2 className="e-label">Our Mission</h2>
+            <p>{MISSION}</p>
           </div>
-          <ol className="e-rows numbered">
-            {OBJECTIVES.map(([title, text]) => (
-              <li key={title} className="rv">
-                <h3 className="e-h3">{title}</h3>
+          <div className="rv d1" id="vision">
+            <h2 className="e-label">Our Vision</h2>
+            <p>{VISION}</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="ab-objectives" id="objectives" aria-labelledby="objectives-title">
+        <div className="e-wrap">
+          <div className="ab-head">
+            <span className="e-label rv">What we set out to do</span>
+            <h2 id="objectives-title" className="e-h2 rv d1">Our Objectives</h2>
+          </div>
+          <ReadMore height={560}>
+          <ol className="ab-obj-grid">
+            {OBJECTIVES.map((text, i) => (
+              <li key={i} className={`ab-obj rv${i % 3 ? ` d${i % 3}` : ""}`}>
+                <span className="ab-obj-n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                <h3>{OBJECTIVE_LABELS[i]}</h3>
                 <p>{text}</p>
               </li>
             ))}
           </ol>
+          </ReadMore>
         </div>
       </section>
 
-      <section className="x-place">
-        <div className="e-wrap x-place-in">
-          <div className="x-place-word rv" aria-hidden="true">
-            <span>Ekurhuleni</span>
-            <small>26° S · 28° E · Gauteng</small>
+      <section className="e-sec" id="focus" aria-labelledby="focus-title">
+        <div className="e-wrap">
+          <div className="ab-head">
+            <span className="e-label rv">Programmes and areas of focus</span>
+            <h2 id="focus-title" className="e-h2 rv d1">Our Key Areas of Focus</h2>
           </div>
-          <div className="txt rv d1">
-            <span className="e-label">Where we work</span>
-            <h2 className="e-h2">Rooted in Ekurhuleni.</h2>
-            <p>
-              EYFA works with young people in Ekurhuleni and surrounding communities on Gauteng’s East Rand, and
-              actively encourages young women and youth from underserved communities to take part.
-            </p>
-            <p><Link href="/programmes" className="e-more">Our programmes <Arrow /></Link></p>
-          </div>
+          <ReadMore height={520}>
+          <ul className="ab-focus">
+            {FOCUS_AREAS.map(([title, text], i) => (
+              <li key={title} className={`rv${i % 2 ? " d1" : ""}`}>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </li>
+            ))}
+            <li className="ab-focus-wide rv">
+              <h3>Partnerships and Collaboration</h3>
+              {PARTNERSHIPS_TEXT.map((p) => <p key={p.slice(0, 24)}>{p}</p>)}
+            </li>
+          </ul>
+          </ReadMore>
         </div>
       </section>
 
-      <section className="e-sec">
-        <div className="e-wrap e-two">
-          <span className="e-label rv">Governance and accountability</span>
-          <div className="rv d1" style={{ display: "grid", gap: 20 }}>
-            <h2 className="e-h2">Run responsibly.</h2>
-            <p className="e-lead">
-              EYFA is guided by its approved constitution, the law and the requirements for registered non-profit
-              organisations. Its leadership and office-bearers set strategic direction, oversee programmes, safeguard
-              the organisation’s resources, keep proper records and report to stakeholders.
-            </p>
-            {EYFA.npoNumber ? <p className="e-label">NPO registration number {EYFA.npoNumber}</p> : null}
+      <section className="e-sec flush" id="partnerships" aria-labelledby="partnerships-title">
+        <div className="e-wrap">
+          <div className="ab-head">
+            <span className="e-label rv">Working together</span>
+            <h2 id="partnerships-title" className="e-h2 rv d1">Our Partnerships</h2>
+          </div>
+          <div className="ab-partners">
+            <a className="ab-partner rv" href="https://bakwenagroup.co.za">
+              <span className="ab-partner-logo">
+                <img src="/brand/bakwena-lockup.png" alt="Bakwena Poultry and Livestock Farming" width={542} height={346} loading="lazy" />
+              </span>
+              <b>Bakwena Poultry and Livestock Farming</b>
+              <span className="e-more">Visit Bakwena Group <Arrow /></span>
+            </a>
+            {/* GEYFSP pages have their own look: a plain link loads them fresh */}
+            <a className="ab-partner rv d1" href="/geyfsp">
+              <span className="ab-partner-logo ab-geyfsp-logo">
+                <img src="/brand/geyfsp-icon.svg" alt="" width={64} height={64} loading="lazy" />
+                <span><b>GEYFSP</b> {PROGRAMME.year}</span>
+              </span>
+              <b>{PROGRAMME.name}, {PROGRAMME.year}</b>
+              <span className="e-more">About the programme <Arrow /></span>
+            </a>
           </div>
         </div>
       </section>
 
       <section className="e-sec line">
-        <div className="e-wrap">
-          <span className="e-label rv" style={{ display: "block", marginBottom: 22 }}>Our commitment</span>
-          <p className="e-commit rv d1">
-            Young people in agriculture as <b>learners</b>, <b>producers</b>, <b>entrepreneurs</b> and{" "}
-            <b>future contributors to the sector</b>.
-          </p>
-          <div className="e-actions rv d2" style={{ marginTop: 40 }}>
-            <Link href="/get-involved" className="e-btn primary">Get involved</Link>
-            <Link href="/contact" className="e-more">Contact us <Arrow /></Link>
+        <div className="e-wrap e-two">
+          <span className="e-label rv">Governance and accountability</span>
+          <ReadMore height={200} className="rv d1 ab-prose">
+            <p>
+              EYFA recognises the importance of responsible leadership, transparency and accountability. The
+              organisation’s governance and management arrangements should be guided by its approved constitution,
+              applicable laws and the requirements that apply to registered non-profit organisations.
+            </p>
+            <p>
+              The association’s leadership and authorised office-bearers are responsible for providing strategic
+              direction, overseeing programmes, safeguarding organisational resources, maintaining appropriate records
+              and reporting to relevant stakeholders.
+            </p>
+          </ReadMore>
+        </div>
+      </section>
+
+      <section className="e-sec line">
+        <div className="e-wrap e-two">
+          <span className="e-label rv">Organisational commitment</span>
+          <div className="rv d1 ab-prose">
+            <ReadMore height={200}>
+            <p>
+              Ekurhuleni Youth Farmers Association is committed to promoting an environment in which young people can
+              become active participants in agriculture, as learners, producers, entrepreneurs and future contributors
+              to the sector. EYFA believes that supporting youth in agriculture can strengthen communities, expand
+              economic participation and contribute to a more resilient food system.
+            </p>
+            </ReadMore>
+            <div className="e-actions" style={{ marginTop: 16 }}>
+              <Link href="/get-involved/donate" className="e-btn primary">Donate Now and Make an Impact</Link>
+              <Link href="/get-involved" className="e-more">Get Involved <Arrow /></Link>
+            </div>
           </div>
         </div>
       </section>

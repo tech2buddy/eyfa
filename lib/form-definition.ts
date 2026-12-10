@@ -76,7 +76,7 @@ export const DECLARATIONS = [
     key: "d_5_4",
     ref: "5.4",
     title: "Records",
-    text: "I undertake to establish, maintain and preserve accurate and up-to-date production and business records — including livestock inventories, mortality rates, feed consumption, vaccination records, sales, expenses and income — and to make them available to Bakwena Poultry and Livestock Farming and/or its authorised representatives on request.",
+    text: "I undertake to establish, maintain and preserve accurate and up-to-date production and business records (including livestock inventories, mortality rates, feed consumption, vaccination records, sales, expenses and income) and to make them available to Bakwena Poultry and Livestock Farming and/or its authorised representatives on request.",
   },
   {
     key: "d_5_5",

@@ -9,7 +9,18 @@ const PHOTOS: Record<string | number, readonly number[]> = {
   "eyfa-layer-house": [640, 1024, 1440],
   "eyfa-chicks-feed": [640, 1024],
   "eyfa-soil": [640, 1024, 1440],
+  // EYFA's own field photos, polished and upscaled (home hero)
+  "eyfa-sunflowers": [640, 1024, 1600, 2400],
+  "eyfa-farmer-sunflowers": [640, 1024, 1440, 1920],
+  "eyfa-tractor-township": [640, 1024, 1600, 2400],
+  "eyfa-tractor-railway": [640, 1024, 1600, 2400],
   // Pexels
+  6508542: [640, 1024, 1600, 2400],
+  29091325: [640, 1024, 1600, 2400],
+  7456786: [640, 1024, 1600, 2400],
+  11588032: [640, 1024, 1600, 2400],
+  5028047: [640, 1024, 1600, 2400],
+  13834206: [640, 1024, 1600, 2400],
   3049057: [640, 1024, 1600],
   7781984: [640, 1024, 1600],
   20518741: [640, 1024, 1600],

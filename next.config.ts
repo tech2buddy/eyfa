@@ -35,6 +35,8 @@ const SECURITY_HEADERS = [
 ];
 
 const nextConfig: NextConfig = {
+  // One 404 page for addresses that match nothing (the site has two root layouts). See app/global-not-found.tsx.
+  experimental: { globalNotFound: true },
   // Don't advertise the framework.
   poweredByHeader: false,
 
@@ -47,6 +49,11 @@ const nextConfig: NextConfig = {
 
   // Photos never change under the same name (new photo = new file), so browsers can keep them for a year.
   // Logos may be replaced, so they are kept for a day and then re-checked. (On Cloudflare: public/_headers.)
+  // "Programmes" became "Call for Applications" (client review, December 2026). Keep old links working.
+  async redirects() {
+    return [{ source: "/programmes", destination: "/calls", permanent: true }];
+  },
+
   async headers() {
     return [
       { source: "/:path*", headers: SECURITY_HEADERS },

@@ -16,6 +16,7 @@ export const LIMITS = {
   submit: { max: 10, windowSeconds: 3600 },
   resubmit: { max: 15, windowSeconds: 3600 },
   track: { max: 20, windowSeconds: 3600 },
+  enquiry: { max: 6, windowSeconds: 3600 },
   loginIp: { max: 20, windowSeconds: 3600 },
   loginEmail: { max: 6, windowSeconds: 900 },
 } as const;

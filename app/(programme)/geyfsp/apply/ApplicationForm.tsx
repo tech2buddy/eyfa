@@ -17,6 +17,7 @@ import {
 import { declarationsDeclined, firstStepWithError, validate, type Errors } from "@/lib/validate";
 import { parseSaId, ageOn } from "@/lib/sa-id";
 import { PROGRAMME, UPLOADS, formatDate } from "@/lib/config";
+import { shrinkPhoto } from "@/lib/shrink-photo";
 import { HumanCheck } from "@/components/HumanCheck";
 import { submitApplication } from "./actions";
 
@@ -81,7 +82,17 @@ export function ApplicationForm({ closesAtIso }: { closesAtIso: string }) {
   const type = s("applicant_type") as ApplicantType | "";
   const current: StepKey = STEPS[step].key;
 
-  const scrollTop = () => topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  // Scroll after the new step is on the page (its height differs). On phones it jumps, like an app changing screens.
+  const toTop = useRef(false);
+  const scrollTop = () => {
+    toTop.current = true;
+  };
+  useEffect(() => {
+    if (!toTop.current) return;
+    toTop.current = false;
+    const phone = matchMedia("(max-width: 734px)").matches;
+    topRef.current?.scrollIntoView({ behavior: phone ? "instant" : "smooth", block: "start" });
+  });
 
   const focusFirstError = (errs: Errors) => {
     const k = Object.keys(errs)[0];
@@ -111,8 +122,10 @@ export function ApplicationForm({ closesAtIso }: { closesAtIso: string }) {
     scrollTop();
   };
 
-  async function upload(docKey: string, file: File | undefined) {
-    if (!file) return;
+  async function upload(docKey: string, picked: File | undefined) {
+    if (!picked) return;
+    setUploads((u) => ({ ...u, [docKey]: { status: "uploading", name: picked.name } }));
+    const file = await shrinkPhoto(picked);
     if (!UPLOADS.types[file.type]) {
       setUploads((u) => ({ ...u, [docKey]: { status: "error", message: "Please upload a PDF, JPG or PNG file." } }));
       return;
@@ -189,8 +202,8 @@ export function ApplicationForm({ closesAtIso }: { closesAtIso: string }) {
     "aria-describedby": errors[k] ? `${k}-err` : undefined,
   });
 
-  const Text = (p: { k: string; label: string; type?: string; hint?: string; full?: boolean; auto?: string; inputMode?: "numeric" | "tel" | "email" | "text"; max?: number }) => (
-    <div className={`field${p.full ? " full" : ""}${errors[p.k] ? " err" : ""}`}>
+  const Text = (p: { k: string; label: string; type?: string; hint?: string; full?: boolean; half?: boolean; auto?: string; inputMode?: "numeric" | "tel" | "email" | "text"; max?: number }) => (
+    <div className={`field${p.full ? " full" : ""}${p.half ? " half" : ""}${errors[p.k] ? " err" : ""}`}>
       <label htmlFor={p.k}>{p.label}</label>
       <input
         id={p.k}
@@ -199,6 +212,7 @@ export function ApplicationForm({ closesAtIso }: { closesAtIso: string }) {
         value={s(p.k)}
         onChange={(e) => set(p.k, e.target.value)}
         autoComplete={p.auto}
+        autoCapitalize={p.auto === "name" ? "words" : undefined}
         inputMode={p.inputMode}
         maxLength={p.max}
         {...aria(p.k)}
@@ -208,10 +222,10 @@ export function ApplicationForm({ closesAtIso }: { closesAtIso: string }) {
     </div>
   );
 
-  const Radios = (p: { k: string; label: string; options: readonly string[]; full?: boolean; values?: readonly string[] }) => (
+  const Radios = (p: { k: string; label: string; options: readonly string[]; full?: boolean; list?: boolean; values?: readonly string[] }) => (
     <div className={`field${p.full ? " full" : ""}${errors[p.k] ? " err" : ""}`} data-field={p.k} role="radiogroup" aria-labelledby={`${p.k}-l`} {...aria(p.k)}>
       <span className="lbl" id={`${p.k}-l`}>{p.label}</span>
-      <div className="choices">
+      <div className={`choices${p.list ? " list" : ""}`}>
         {p.options.map((o, i) => {
           const v = p.values ? p.values[i] : o;
           return (
@@ -266,12 +280,12 @@ export function ApplicationForm({ closesAtIso }: { closesAtIso: string }) {
           Thank you for applying to {PROGRAMME.short} {PROGRAMME.year}. We’ve emailed a confirmation to{" "}
           <b>{s("email")}</b>. If you can’t see it, check your spam folder.
         </p>
-        <div className="ref" aria-label="Your reference number">{reference}</div>
+        <div className="ref" role="status" aria-label={`Your reference number: ${reference}`}>{reference}</div>
         <p className="lede" style={{ marginTop: 18 }}>
           This is your reference number, so keep it somewhere safe. Use it to track your application, and include it
           whenever you email {PROGRAMME.contactEmail}.
         </p>
-        <div style={{ marginTop: 30, display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
+        <div className="done-btns">
           <Link href="/geyfsp/track" className="btn primary">Track your application</Link>
           <Link href="/geyfsp" className="btn ghost">Back to the programme page</Link>
         </div>
@@ -287,22 +301,27 @@ export function ApplicationForm({ closesAtIso }: { closesAtIso: string }) {
   })();
 
   const visibleDocs = DOCUMENTS.filter((d) => d.applies(type, s("disability")));
+  const neededDocs = visibleDocs.filter((d) => d.required(type, s("disability")));
   const declined = declarationsDeclined(data);
 
   return (
     <>
-      <div ref={topRef} style={{ scrollMarginTop: 80 }} />
-      <ol className="stepper" aria-label="Application progress">
-        {STEPS.map((x, i) => (
-          <li key={x.key} className={i < step ? "done" : i === step ? "on" : ""} aria-current={i === step ? "step" : undefined}>
-            <div className="bar"><i /></div>
-            <span>{x.label}</span>
-          </li>
-        ))}
-      </ol>
+      <div ref={topRef} className="form-top" />
+      <div className="prog">
+        <div className="prog-top" aria-hidden="true"><b>{STEPS[step].label}</b><span>Step {step + 1} of {STEPS.length}</span></div>
+        <ol className="stepper" aria-label="Application progress">
+          {STEPS.map((x, i) => (
+            <li key={x.key} className={i < step ? "done" : i === step ? "on" : ""} aria-current={i === step ? "step" : undefined}>
+              <div className="bar"><i /></div>
+              <span>{x.label}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
 
       <form
-        className="panel"
+        className="panel form"
+        data-step={step}
         method="post"
         noValidate
         onSubmit={(e) => {
@@ -311,7 +330,7 @@ export function ApplicationForm({ closesAtIso }: { closesAtIso: string }) {
           else next();
         }}
       >
-        <div className="section-ref">Step {step + 1} of {STEPS.length}</div>
+        <div className="section-ref step-ref">Step {step + 1} of {STEPS.length}</div>
 
         {current === "eligibility" && (
           <>
@@ -350,6 +369,7 @@ export function ApplicationForm({ closesAtIso }: { closesAtIso: string }) {
                 options: ["A registered business", "An individual (no registered business)"],
                 values: ["business", "individual"],
                 full: true,
+                list: true,
               })}
               {Text({ k: "email", label: "Email address", type: "email", auto: "email", inputMode: "email" })}
               {Text({ k: "phone", label: "Cellphone number", type: "tel", auto: "tel", inputMode: "tel", hint: "e.g. 082 123 4567" })}
@@ -366,8 +386,8 @@ export function ApplicationForm({ closesAtIso }: { closesAtIso: string }) {
                   {Text({ k: "business_reg_number", label: "Business registration number", hint: "e.g. 2021/123456/07" })}
                   {Text({ k: "sars_tax_number", label: "SARS tax number", inputMode: "numeric", max: 12 })}
                   {Text({ k: "business_address", label: "Physical address", full: true, auto: "street-address" })}
-                  {Text({ k: "business_city", label: "Town / city", auto: "address-level2" })}
-                  {Text({ k: "business_postal_code", label: "Postal code", inputMode: "numeric", max: 4, auto: "postal-code" })}
+                  {Text({ k: "business_city", label: "Town / city", half: true, auto: "address-level2" })}
+                  {Text({ k: "business_postal_code", label: "Postal code", half: true, inputMode: "numeric", max: 4, auto: "postal-code" })}
                 </div>
                 <div className="yn-list" style={{ marginTop: 16 }}>
                   {YesNo({ k: "business_poultry_active", q: "Is the business currently conducting poultry-related business?" })}
@@ -386,9 +406,9 @@ export function ApplicationForm({ closesAtIso }: { closesAtIso: string }) {
                 <div className="grid2">
                   {Text({ k: "full_name", label: "Name and surname", full: true, auto: "name" })}
                   {Text({ k: "address", label: "Physical address", full: true, auto: "street-address" })}
-                  {Text({ k: "city", label: "Town / city", auto: "address-level2" })}
-                  {Text({ k: "postal_code", label: "Postal code", inputMode: "numeric", max: 4, auto: "postal-code" })}
-                  {Radios({ k: "education", label: "What is your level of education?", options: EDUCATION, full: true })}
+                  {Text({ k: "city", label: "Town / city", half: true, auto: "address-level2" })}
+                  {Text({ k: "postal_code", label: "Postal code", half: true, inputMode: "numeric", max: 4, auto: "postal-code" })}
+                  {Radios({ k: "education", label: "What is your level of education?", options: EDUCATION, full: true, list: true })}
                   {Radios({ k: "gender", label: "Please indicate your gender", options: GENDER, full: true })}
                 </div>
                 <div className="yn-list" style={{ marginTop: 16 }}>
@@ -423,7 +443,7 @@ export function ApplicationForm({ closesAtIso }: { closesAtIso: string }) {
               <div className="grid2">
                 <div className={`field full${errors.income_sources ? " err" : ""}`} data-field="income_sources">
                   <span className="lbl">What is your source of income? Tick all that apply.</span>
-                  <div className="choices">
+                  <div className="choices two">
                     {INCOME_SOURCES.map((o) => {
                       const cur = Array.isArray(data.income_sources) ? (data.income_sources as string[]) : [];
                       return (
@@ -485,8 +505,11 @@ export function ApplicationForm({ closesAtIso }: { closesAtIso: string }) {
             <div className="section-ref">Section 7 · Checklist</div>
             <h2>Add your documents.</h2>
             <p className="lede">
-              PDF, JPG or PNG, up to 5 MB each. A clear phone photo works. Make sure every required document is here:
+              PDF, JPG or PNG, up to 5 MB each. A clear phone photo works, and we make large photos smaller for you. Make sure every required document is here:
               applications with missing documents can’t be considered.
+            </p>
+            <p className="up-count" aria-live="polite">
+              <b>{neededDocs.filter((d) => uploads[d.key]?.status === "done").length} of {neededDocs.length}</b> required documents added
             </p>
             <div className="uploads">
               {visibleDocs.map((doc) => {
@@ -544,12 +567,12 @@ export function ApplicationForm({ closesAtIso }: { closesAtIso: string }) {
               {type === "business" && Text({ k: "sign_designation", label: "Designation" })}
             </div>
             <div className="yn-list" style={{ marginTop: 14 }}>
-              <label className={`yn${errors.confirm_true ? " err" : ""}`} data-field="confirm_true" style={{ cursor: "pointer", justifyContent: "flex-start" }}>
-                <input type="checkbox" name="confirm_true" checked={s("confirm_true") === "yes"} onChange={(e) => set("confirm_true", e.target.checked ? "yes" : "")} style={{ width: 20, height: 20, accentColor: "var(--gold)", flex: "none" }} />
+              <label className={`yn chk${errors.confirm_true ? " err" : ""}`} data-field="confirm_true">
+                <input type="checkbox" name="confirm_true" checked={s("confirm_true") === "yes"} onChange={(e) => set("confirm_true", e.target.checked ? "yes" : "")} />
                 <span className="q">I declare that the information in this application is true and correct.{errors.confirm_true && <small style={{ color: "var(--danger)" }}>{errors.confirm_true}</small>}</span>
               </label>
-              <label className={`yn${errors.confirm_popia ? " err" : ""}`} data-field="confirm_popia" style={{ cursor: "pointer", justifyContent: "flex-start" }}>
-                <input type="checkbox" name="confirm_popia" checked={s("confirm_popia") === "yes"} onChange={(e) => set("confirm_popia", e.target.checked ? "yes" : "")} style={{ width: 20, height: 20, accentColor: "var(--gold)", flex: "none" }} />
+              <label className={`yn chk${errors.confirm_popia ? " err" : ""}`} data-field="confirm_popia">
+                <input type="checkbox" name="confirm_popia" checked={s("confirm_popia") === "yes"} onChange={(e) => set("confirm_popia", e.target.checked ? "yes" : "")} />
                 <span className="q">
                   I consent to the Ekurhuleni Youth Farmers Association and {PROGRAMME.partners[0]} processing my personal
                   information and documents to assess this application and run the programme, as explained in the{" "}
@@ -559,8 +582,8 @@ export function ApplicationForm({ closesAtIso }: { closesAtIso: string }) {
                 </span>
               </label>
               {s("disability") === "yes" && (
-                <label className={`yn${errors.confirm_disability_info ? " err" : ""}`} data-field="confirm_disability_info" style={{ cursor: "pointer", justifyContent: "flex-start" }}>
-                  <input type="checkbox" name="confirm_disability_info" checked={s("confirm_disability_info") === "yes"} onChange={(e) => set("confirm_disability_info", e.target.checked ? "yes" : "")} style={{ width: 20, height: 20, accentColor: "var(--gold)", flex: "none" }} />
+                <label className={`yn chk${errors.confirm_disability_info ? " err" : ""}`} data-field="confirm_disability_info">
+                  <input type="checkbox" name="confirm_disability_info" checked={s("confirm_disability_info") === "yes"} onChange={(e) => set("confirm_disability_info", e.target.checked ? "yes" : "")} />
                   <span className="q">
                     I consent to the programme team using the information about my disability, and my proof of disability, only
                     to assess my application and to plan any support I may need. Only the programme team can see it.
@@ -568,8 +591,8 @@ export function ApplicationForm({ closesAtIso }: { closesAtIso: string }) {
                   </span>
                 </label>
               )}
-              <label className={`yn${errors.confirm_terms ? " err" : ""}`} data-field="confirm_terms" style={{ cursor: "pointer", justifyContent: "flex-start" }}>
-                <input type="checkbox" name="confirm_terms" checked={s("confirm_terms") === "yes"} onChange={(e) => set("confirm_terms", e.target.checked ? "yes" : "")} style={{ width: 20, height: 20, accentColor: "var(--gold)", flex: "none" }} />
+              <label className={`yn chk${errors.confirm_terms ? " err" : ""}`} data-field="confirm_terms">
+                <input type="checkbox" name="confirm_terms" checked={s("confirm_terms") === "yes"} onChange={(e) => set("confirm_terms", e.target.checked ? "yes" : "")} />
                 <span className="q">
                   I have read the <Link href="/geyfsp/terms" target="_blank">programme terms</Link>, including that the programme
                   never charges a fee and that applying does not guarantee selection.
@@ -582,8 +605,13 @@ export function ApplicationForm({ closesAtIso }: { closesAtIso: string }) {
           </>
         )}
 
+        <HumanCheck action="apply" />
+        <p className="saved-sm">
+          Saved on this device for 48 hours, except your ID number, phone and address.
+          {step === 0 && Object.keys(data).length > 0 && <button type="button" onClick={startOver} disabled={pending}>Start over</button>}
+        </p>
         <div className="nav-row">
-          <div>
+          <div className={step > 0 ? undefined : "start-over"}>
             {step > 0 ? (
               <button type="button" className="btn ghost" onClick={back} disabled={pending}>Back</button>
             ) : (
@@ -595,7 +623,6 @@ export function ApplicationForm({ closesAtIso }: { closesAtIso: string }) {
             {current === "review" ? (pending ? "Submitting…" : "Submit application") : "Continue"}
           </button>
         </div>
-        <HumanCheck action="apply" />
       </form>
     </>
   );
@@ -606,14 +633,14 @@ function ReviewBlock({ step, title, rows, onEdit }: { step: StepKey; title: stri
   return (
     <div className="rv-block">
       <h4>{title}<button type="button" onClick={() => onEdit(step)} aria-label={`Edit ${title}`}>Edit</button></h4>
-      <dl>{rows.map(([a, b]) => <div key={a} style={{ display: "contents" }}><dt>{a}</dt><dd>{b || "—"}</dd></div>)}</dl>
+      <dl>{rows.map(([a, b]) => <div key={a} style={{ display: "contents" }}><dt>{a}</dt><dd>{b || "Not answered"}</dd></div>)}</dl>
     </div>
   );
 }
 
 function Review({ data, uploads, onEdit }: { data: ApplicationData; uploads: Record<string, UploadState>; onEdit: (k: StepKey) => void }) {
   const s = (k: string) => (typeof data[k] === "string" ? (data[k] as string) : "");
-  const yn = (k: string) => (s(k) === "yes" ? "Yes" : s(k) === "no" ? "No" : "—");
+  const yn = (k: string) => (s(k) === "yes" ? "Yes" : s(k) === "no" ? "No" : "Not answered");
   const type = s("applicant_type");
   return (
     <div className="review">
@@ -623,9 +650,9 @@ function Review({ data, uploads, onEdit }: { data: ApplicationData; uploads: Rec
       <ReviewBlock onEdit={onEdit} step="details" title={type === "business" ? "Business details" : "Personal details"} rows={
         type === "business"
           ? [["Business", s("business_name")], ["Trading as", s("trading_as")], ["Registration no.", s("business_reg_number")], ["SARS tax no.", s("sars_tax_number")],
-             ["Address", `${s("business_address")}, ${s("business_city")}, ${s("business_postal_code")}`], ["Poultry business active", yn("business_poultry_active")],
+             ["Address", [s("business_address"), s("business_city"), s("business_postal_code")].filter(Boolean).join(", ")], ["Poultry business active", yn("business_poultry_active")],
              ["Representative", `${s("rep_full_name")} (${s("rep_designation")})`], ["Email", s("email")], ["Phone", s("phone")]]
-          : [["Name", s("full_name")], ["Address", `${s("address")}, ${s("city")}, ${s("postal_code")}`], ["Education", s("education")], ["Gender", s("gender")],
+          : [["Name", s("full_name")], ["Address", [s("address"), s("city"), s("postal_code")].filter(Boolean).join(", ")], ["Education", s("education")], ["Gender", s("gender")],
              ["Disability", yn("disability")], ["In poultry operations", yn("poultry_active")], ["Email", s("email")], ["Phone", s("phone")]]
       } />
       <ReviewBlock onEdit={onEdit} step="housing" title="Housing and equipment" rows={HOUSING_ITEMS.map((h) => [h.label, yn(h.key)])} />
@@ -633,7 +660,7 @@ function Review({ data, uploads, onEdit }: { data: ApplicationData; uploads: Rec
         ["Can afford running costs", yn("can_afford")],
         ["Income sources", (Array.isArray(data.income_sources) ? (data.income_sources as string[]) : []).map((x) => (x === "Other" ? `Other: ${s("income_other")}` : x)).join(", ")],
       ]} />
-      <ReviewBlock onEdit={onEdit} step="declarations" title="Declarations" rows={DECLARATIONS.map((d) => [`${d.ref} ${d.title}`, s(d.key) === "yes" ? "I agree" : s(d.key) === "no" ? "No" : "—"])} />
+      <ReviewBlock onEdit={onEdit} step="declarations" title="Declarations" rows={DECLARATIONS.map((d) => [`${d.ref} ${d.title}`, s(d.key) === "yes" ? "I agree" : s(d.key) === "no" ? "No" : "Not answered"])} />
       <ReviewBlock onEdit={onEdit} step="documents" title="Documents" rows={DOCUMENTS.filter((d) => d.applies(type as ApplicantType, s("disability"))).map((d) => [`${d.ref} ${d.label}`, uploads[d.key]?.status === "done" ? `✓ ${uploads[d.key]?.name}` : "Not uploaded"])} />
     </div>
   );

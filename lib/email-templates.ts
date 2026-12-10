@@ -388,3 +388,27 @@ export function teamDocumentReceived(input: { name: string; reference: string; d
   const text = [`${input.name} sent a new copy of ${input.document} (${input.reference}).`, ``, `Check it: ${input.url}`].join("\n");
   return { subject: `New copy received: ${input.name} (${input.reference})`, html, text };
 }
+
+/** A Get Involved form submission for the EYFA inbox: a plain table of the answers, every value escaped. */
+export function enquiryEmail(kind: string, values: [string, string][]): Email {
+  const name = values.find(([k]) => k === "Full name" || k === "Contact person")?.[1] ?? "";
+  const org = values.find(([k]) => k.startsWith("Organisation"))?.[1];
+  const who = org ? `${name} (${org})` : name;
+  const subject = `${kind}: ${who}`.replace(/[\r\n]+/g, " ").slice(0, 180);
+  const rows = values
+    .map(
+      ([k, v]) =>
+        `<tr><td style="padding:10px 16px 10px 0;border-bottom:1px solid ${C.rule};font:600 13px/1.5 ${SANS};color:${C.muted};vertical-align:top;width:34%">${esc(k)}</td>` +
+        `<td style="padding:10px 0;border-bottom:1px solid ${C.rule};font:400 15px/1.55 ${SANS};color:${C.ink};white-space:pre-wrap">${esc(v)}</td></tr>`,
+    )
+    .join("");
+  const html =
+    `<div style="background:${C.paper};padding:28px 12px"><div style="max-width:640px;margin:0 auto;background:${C.card};border-radius:12px;padding:28px">` +
+    `<p style="margin:0 0 6px;font:600 12px/1.4 ${SANS};letter-spacing:.08em;text-transform:uppercase;color:${C.green}">eyfa.co.za · Get Involved</p>` +
+    `<h1 style="margin:0 0 18px;font:600 22px/1.3 ${SERIF};color:${C.ink}">${esc(kind)} form</h1>` +
+    `<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse">${rows}</table>` +
+    `<p style="margin:18px 0 0;font:400 13px/1.5 ${SANS};color:${C.muted}">Reply to this email to answer the sender directly.</p>` +
+    `</div></div>`;
+  const text = `${kind} form (eyfa.co.za)\n\n${values.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\nReply to this email to answer the sender directly.`;
+  return { subject, html, text };
+}

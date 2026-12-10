@@ -10,6 +10,11 @@
   // Served only on eyfa.co.za; no *.workers.dev address.
   "workers_dev": false,
   "preview_urls": false,
+  // Custom domains: Cloudflare creates the DNS records and certificates for these itself.
+  "routes": [
+    { "pattern": "eyfa.co.za", "custom_domain": true },
+    { "pattern": "www.eyfa.co.za", "custom_domain": true }
+  ],
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"

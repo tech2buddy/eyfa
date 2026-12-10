@@ -38,7 +38,7 @@ export function DocumentsPanel({ reference, documents, missing }: { reference: s
         ))}
         {missing.map((d) => (
           <li key={d.key} className="missing">
-            <span className="a-file" aria-hidden="true">—</span>
+            <span className="a-file" aria-hidden="true">×</span>
             <span className="a-doc-text">
               <b><span className="a-ref">{d.ref}</span> {d.label}</b>
               <small>Required but not uploaded</small>

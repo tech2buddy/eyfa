@@ -7,6 +7,7 @@ const sans = Geist({ variable: "--font-sans-geist", subsets: ["latin"], display:
 const mono = Geist_Mono({ variable: "--font-mono-geist", subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://eyfa.co.za"),
   title: {
     default: "GEYFSP 2027 · Gauteng Emerging Young Farmers Support Programme",
     template: "%s · GEYFSP 2027",
